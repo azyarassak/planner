@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Planner & To‑Do App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button id="themeToggle">🌙</button>
+
+    <header>
+        <h1>✨ Daily Planner</h1>
+        <p id="date"></p>
+    </header>
+
+    <section class="todo-section">
+        <h2>To‑Do List</h2>
+        <div class="todo-input">
+            <input type="text" id="taskInput" placeholder="Add a new task...">
+            <button id="addTask">Add</button>
+        </div>
+        <ul id="taskList"></ul>
+    </section>
+
+    <section class="planner-section">
+        <h2>Daily Schedule</h2>
+        <div id="planner"></div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
