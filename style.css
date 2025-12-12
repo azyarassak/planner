@@ -59,6 +59,11 @@ h1 {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+#taskList li:hover {
+    transform: scale(1.02);
 }
 
 .completed {
@@ -74,6 +79,7 @@ h1 {
     display: flex;
     justify-content: space-between;
 }
+
 body.dark {
     background: #1e1e2f;
     color: #eee;
@@ -96,6 +102,7 @@ body.dark .planner-section {
     cursor: pointer;
     color: white;
 }
+
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -108,18 +115,32 @@ body.dark .planner-section {
     border-radius: 10px;
     text-align: center;
 }
-#taskList li {
-    transition: transform 0.2s, opacity 0.2s;
-}
-
-#taskList li:hover {
-    transform: scale(1.02);
-}
-
-button {
-    transition: background 0.2s;
-}
 
 button:hover {
     background: #a08cff;
+}
+.complete-btn {
+    background: #b6ffb6;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+.delete-btn {
+    background: #ffb6b6;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+.complete-btn:hover {
+    background: #9aff9a;
+}
+
+.delete-btn:hover {
+    background: #ff9a9a;
 }

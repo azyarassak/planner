@@ -7,10 +7,8 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <section class="calendar-section">
-    <h2>Calendar</h2>
-    <div id="calendar"></div>
-</section>
+    <span onclick="toggleTask(${index})">${task.text}</span>
+
     <button id="themeToggle">🌙</button>
 
     <header>
@@ -30,6 +28,16 @@
     <section class="planner-section">
         <h2>Daily Schedule</h2>
         <div id="planner"></div>
+    </section>
+
+    <section class="calendar-section">
+        <h2>Calendar</h2>
+        <div id="calendar"></div>
+    </section>
+
+    <section class="stats-section">
+        <h2>Productivity Stats</h2>
+        <p id="stats"></p>
     </section>
 
     <script src="script.js"></script>

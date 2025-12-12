@@ -1,4 +1,6 @@
-// Display today's date
+// ===============================
+// ✅ DISPLAY TODAY'S DATE
+// ===============================
 document.getElementById("date").textContent =
     new Date().toLocaleDateString("en-US", {
         weekday: "long",
@@ -6,9 +8,25 @@ document.getElementById("date").textContent =
         day: "numeric"
     });
 
-// ----------------------
-// To‑Do List Logic
-// ----------------------
+
+// ===============================
+// ✅ THEME TOGGLE
+// ===============================
+const themeToggle = document.getElementById("themeToggle");
+
+themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme", document.body.classList.contains("dark"));
+});
+
+if (localStorage.getItem("theme") === "true") {
+    document.body.classList.add("dark");
+}
+
+
+// ===============================
+// ✅ TO‑DO LIST LOGIC
+// ===============================
 const taskInput = document.getElementById("taskInput");
 const addTaskBtn = document.getElementById("addTask");
 const taskList = document.getElementById("taskList");
@@ -19,10 +37,22 @@ function saveTasks() {
     localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
+function updateStats() {
+    const total = tasks.length;
+    const done = tasks.filter(t => t.completed).length;
+    const percent = total ? Math.round((done / total) * 100) : 0;
+
+    document.getElementById("stats").textContent =
+        `Tasks: ${done}/${total} (${percent}% complete)`;
+}
+
 function renderTasks() {
     taskList.innerHTML = "";
+
     tasks.forEach((task, index) => {
         const li = document.createElement("li");
+        li.draggable = true;
+        li.dataset.index = index;
         li.className = task.completed ? "completed" : "";
 
         li.innerHTML = `
@@ -30,8 +60,14 @@ function renderTasks() {
             <button onclick="deleteTask(${index})">❌</button>
         `;
 
+        li.addEventListener("dragstart", dragStart);
+        li.addEventListener("dragover", dragOver);
+        li.addEventListener("drop", dropTask);
+
         taskList.appendChild(li);
     });
+
+    updateStats();
 }
 
 function addTask() {
@@ -58,58 +94,10 @@ function deleteTask(index) {
 addTaskBtn.addEventListener("click", addTask);
 renderTasks();
 
-// ----------------------
-// Daily Planner Logic
-// ----------------------
-const planner = document.getElementById("planner");
-const hours = [
-    "6 AM","7 AM","8 AM","9 AM","10 AM","11 AM",
-    "12 PM","1 PM","2 PM","3 PM","4 PM","5 PM","6 PM","7 PM"
-];
 
-hours.forEach(hour => {
-    const block = document.createElement("div");
-    block.className = "time-block";
-
-    block.innerHTML = `
-        <span>${hour}</span>
-        <input type="text" placeholder="Plan...">
-    `;
-
-    planner.appendChild(block);
-});
-const themeToggle = document.getElementById("themeToggle");
-
-themeToggle.addEventListener("click", () => {
-    document.body.classList.toggle("dark");
-    localStorage.setItem("theme", document.body.classList.contains("dark"));
-});
-
-if (localStorage.getItem("theme") === "true") {
-    document.body.classList.add("dark");
-}
-function renderTasks() {
-    taskList.innerHTML = "";
-
-    tasks.forEach((task, index) => {
-        const li = document.createElement("li");
-        li.draggable = true;
-        li.dataset.index = index;
-        li.className = task.completed ? "completed" : "";
-
-        li.innerHTML = `
-            <span>${task.text}</span>
-            <button onclick="deleteTask(${index})">❌</button>
-        `;
-
-        li.addEventListener("dragstart", dragStart);
-        li.addEventListener("dragover", dragOver);
-        li.addEventListener("drop", dropTask);
-
-        taskList.appendChild(li);
-    });
-}
-
+// ===============================
+// ✅ DRAG & DROP TASKS
+// ===============================
 let draggedIndex = null;
 
 function dragStart(e) {
@@ -121,20 +109,51 @@ function dragOver(e) {
 }
 
 function dropTask(e) {
-    const targetIndex = e.target.closest("li").dataset.index;
+    const target = e.target.closest("li");
+    if (!target) return;
+
+    const targetIndex = target.dataset.index;
+
     const draggedItem = tasks.splice(draggedIndex, 1)[0];
     tasks.splice(targetIndex, 0, draggedItem);
+
     saveTasks();
     renderTasks();
 }
-function remind(text) {
-    if (Notification.permission === "granted") {
-        new Notification("Reminder", { body: text });
-    }
-}
-if (Notification.permission !== "granted") {
-    Notification.requestPermission();
-}
+
+
+// ===============================
+// ✅ DAILY PLANNER WITH LOCAL STORAGE
+// ===============================
+const planner = document.getElementById("planner");
+const hours = [
+    "6 AM","7 AM","8 AM","9 AM","10 AM","11 AM",
+    "12 PM","1 PM","2 PM","3 PM","4 PM","5 PM","6 PM","7 PM"
+];
+
+hours.forEach((hour, i) => {
+    const block = document.createElement("div");
+    block.className = "time-block";
+
+    const saved = localStorage.getItem("plan-" + i) || "";
+
+    block.innerHTML = `
+        <span>${hour}</span>
+        <input type="text" id="plan-${i}" value="${saved}">
+    `;
+
+    planner.appendChild(block);
+
+    const input = document.getElementById(`plan-${i}`);
+    input.addEventListener("input", () => {
+        localStorage.setItem("plan-" + i, input.value);
+    });
+});
+
+
+// ===============================
+// ✅ CALENDAR VIEW
+// ===============================
 function generateCalendar() {
     const calendar = document.getElementById("calendar");
     const date = new Date();
@@ -157,20 +176,27 @@ function generateCalendar() {
 }
 
 generateCalendar();
-hours.forEach((hour, i) => {
-    const block = document.createElement("div");
-    block.className = "time-block";
+function renderTasks() {
+    taskList.innerHTML = "";
 
-    const saved = localStorage.getItem("plan-" + i) || "";
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.draggable = true;
+        li.dataset.index = index;
+        li.className = task.completed ? "completed" : "";
 
-    block.innerHTML = `
-        <span>${hour}</span>
-        <input type="text" id="plan-${i}" value="${saved}">
-    `;
+        li.innerHTML = `
+            <button class="complete-btn" onclick="toggleTask(${index})">✔️</button>
+            <span>${task.text}</span>
+            <button class="delete-btn" onclick="deleteTask(${index})">❌</button>
+        `;
 
-    planner.appendChild(block);
+        li.addEventListener("dragstart", dragStart);
+        li.addEventListener("dragover", dragOver);
+        li.addEventListener("drop", dropTask);
 
-    document.getElementById(`plan-${i}`).addEventListener("input", (e) => {
-        localStorage.setItem("plan-" + i, e.target.value);
+        taskList.appendChild(li);
     });
-});
+
+    updateStats();
+}
