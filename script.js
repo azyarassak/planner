@@ -157,3 +157,20 @@ function generateCalendar() {
 }
 
 generateCalendar();
+hours.forEach((hour, i) => {
+    const block = document.createElement("div");
+    block.className = "time-block";
+
+    const saved = localStorage.getItem("plan-" + i) || "";
+
+    block.innerHTML = `
+        <span>${hour}</span>
+        <input type="text" id="plan-${i}" value="${saved}">
+    `;
+
+    planner.appendChild(block);
+
+    document.getElementById(`plan-${i}`).addEventListener("input", (e) => {
+        localStorage.setItem("plan-" + i, e.target.value);
+    });
+});
