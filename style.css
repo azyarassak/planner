@@ -74,3 +74,25 @@ h1 {
     display: flex;
     justify-content: space-between;
 }
+body.dark {
+    background: #1e1e2f;
+    color: #eee;
+}
+
+body.dark .todo-section,
+body.dark .planner-section {
+    background: #2b2b40;
+    color: #eee;
+}
+
+#themeToggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #8b6cff;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: white;
+}

@@ -78,3 +78,60 @@ hours.forEach(hour => {
 
     planner.appendChild(block);
 });
+const themeToggle = document.getElementById("themeToggle");
+
+themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme", document.body.classList.contains("dark"));
+});
+
+if (localStorage.getItem("theme") === "true") {
+    document.body.classList.add("dark");
+}
+function renderTasks() {
+    taskList.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.draggable = true;
+        li.dataset.index = index;
+        li.className = task.completed ? "completed" : "";
+
+        li.innerHTML = `
+            <span>${task.text}</span>
+            <button onclick="deleteTask(${index})">❌</button>
+        `;
+
+        li.addEventListener("dragstart", dragStart);
+        li.addEventListener("dragover", dragOver);
+        li.addEventListener("drop", dropTask);
+
+        taskList.appendChild(li);
+    });
+}
+
+let draggedIndex = null;
+
+function dragStart(e) {
+    draggedIndex = e.target.dataset.index;
+}
+
+function dragOver(e) {
+    e.preventDefault();
+}
+
+function dropTask(e) {
+    const targetIndex = e.target.closest("li").dataset.index;
+    const draggedItem = tasks.splice(draggedIndex, 1)[0];
+    tasks.splice(targetIndex, 0, draggedItem);
+    saveTasks();
+    renderTasks();
+}
+function remind(text) {
+    if (Notification.permission === "granted") {
+        new Notification("Reminder", { body: text });
+    }
+}
+if (Notification.permission !== "granted") {
+    Notification.requestPermission();
+}
