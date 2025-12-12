@@ -108,3 +108,18 @@ body.dark .planner-section {
     border-radius: 10px;
     text-align: center;
 }
+#taskList li {
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+#taskList li:hover {
+    transform: scale(1.02);
+}
+
+button {
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #a08cff;
+}
