@@ -135,3 +135,25 @@ function remind(text) {
 if (Notification.permission !== "granted") {
     Notification.requestPermission();
 }
+function generateCalendar() {
+    const calendar = document.getElementById("calendar");
+    const date = new Date();
+    const month = date.getMonth();
+    const year = date.getFullYear();
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const days = new Date(year, month + 1, 0).getDate();
+
+    let html = "<div class='calendar-grid'>";
+
+    for (let i = 0; i < firstDay; i++) html += "<div></div>";
+
+    for (let d = 1; d <= days; d++) {
+        html += `<div class="day">${d}</div>`;
+    }
+
+    html += "</div>";
+    calendar.innerHTML = html;
+}
+
+generateCalendar();
